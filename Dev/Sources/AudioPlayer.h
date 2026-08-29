@@ -64,6 +64,7 @@ private:
     std::vector<size_t> m_lastAlbumIndexes;
     size_t m_currentAlbumIndex;
     size_t m_currentTrackIndex;
+    float m_volume;
 };
 
 }   //namespace gugu

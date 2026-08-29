@@ -35,6 +35,7 @@ AudioPlayer::AudioPlayer()
     , m_loopAlbum(false)
     , m_currentAlbumIndex(system::InvalidIndex)
     , m_currentTrackIndex(system::InvalidIndex)
+    , m_volume(0.5f)
 {
 }
 
@@ -45,8 +46,6 @@ AudioPlayer::~AudioPlayer()
 void AudioPlayer::AppStart()
 {
     RegisterEventHandler(GetGameWindow());
-
-    gugu::GetAudio()->SetListenerVolume(0.1f);
 
     // Additional ImGui Setup.
     ImGuiIO& io = ImGui::GetIO();
@@ -409,10 +408,12 @@ void AudioPlayer::UpdatePlayControls()
 {
     if (ImGui::Begin("Play Controls", false))
     {
-        float volume = GetAudio()->GetListenerVolume();
-        if (ImGui::SliderFloat("Volume", &volume, 0.f, 2.f))
+        if (ImGui::SliderFloat("Volume", &m_volume, 0.f, 1.f))
         {
-            GetAudio()->SetListenerVolume(volume);
+            if (GetAudio()->GetCurrentMusicInstance(0))
+            {
+                GetAudio()->GetCurrentMusicInstance(0)->SetVolume(m_volume);
+            }
         }
 
         ImGui::Spacing();
@@ -710,6 +711,7 @@ void AudioPlayer::PlayAlbumTrack(size_t trackIndex)
                 gugu::MusicParameters params;
                 params.audioClip = audioClip;
                 params.audioClipId = resourceID;
+                params.volume = m_volume;
                 params.fadeIn = 0.0f;
                 params.fadeOut = 0.0f;
 

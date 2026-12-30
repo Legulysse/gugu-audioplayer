@@ -21,6 +21,7 @@
 #include "Gugu/External/PugiXmlUtility.h"
 #include "Gugu/External/ImGuiUtility.h"
 
+#include <SFML/Audio/PlaybackDevice.hpp>
 #include <SFML/System/String.hpp>
 
 ////////////////////////////////////////////////////////////////
@@ -29,7 +30,8 @@
 namespace gugu {
     
 AudioPlayer::AudioPlayer()
-    : m_resetPanels(false)
+    : m_refreshAudioDevices(true)
+    , m_resetPanels(false)
     , m_isRunningPlaylist(false)
     , m_loopTrack(false)
     , m_loopAlbum(false)
@@ -104,17 +106,43 @@ void AudioPlayer::AppUpdateImGui(const DeltaTime& dt)
                 openModalAbout = true;
             }
 
+            ImGui::Separator();
             if (ImGui::MenuItem("Reset UI"))
             {
                 m_resetPanels = true;
             }
 
+            ImGui::Separator();
             if (ImGui::MenuItem("Quit", "Alt+F4"))
             {
                 GetEngine()->StopMainLoop();
             }
 
             ImGui::EndMenu();
+        }
+
+        if (ImGui::BeginMenu("Devices"))
+        {
+            if (m_refreshAudioDevices)
+            {
+                m_audioDevices = sf::PlaybackDevice::getAvailableDevices();
+                m_refreshAudioDevices = false;
+            }
+
+            for (const auto& device : m_audioDevices)
+            {
+                bool selected = device == sf::PlaybackDevice::getDevice().value_or("");
+                if (ImGui::MenuItem(device.c_str(), nullptr, selected))
+                {
+                    bool requestResult = sf::PlaybackDevice::setDevice(device);
+                }
+            }
+
+            ImGui::EndMenu();
+        }
+        else
+        {
+            m_refreshAudioDevices = true;
         }
 
         ImGui::EndMainMenuBar();

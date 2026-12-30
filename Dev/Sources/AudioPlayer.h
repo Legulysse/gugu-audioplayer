@@ -46,6 +46,9 @@ private:
 
 private:
 
+    std::vector<std::string> m_audioDevices;
+    bool m_refreshAudioDevices;
+
     bool m_resetPanels;
 
     std::string m_libraryDirectory;
